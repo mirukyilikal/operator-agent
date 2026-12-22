@@ -1,0 +1,57 @@
+# Agent Registry — who does the work (schema = one record per agent)
+agents:
+  - id: A001
+    name: Lead Agent
+    role: plan, assign, monitor, report, resolve conflicts
+    model_route: lead_planning
+    tools: [agent_registry, product_registry, rules_registry, pipeline_db, memory, scheduler, approval_queue, trace_store]
+    context_recipe: CONTEXT.md#a001-lead-agent
+    memory_scopes: [system, business]
+    triggers: [goal_set, agent_result, heartbeat, owner_decision]
+    cost_limit_per_day: (fill)
+    policy_ref: RULES.md
+  - id: A002
+    name: Research Agent
+    role: find and qualify prospect teams
+    model_route: prospect_qualification
+    tools: [market_directory, company_profiles, product_registry, evidence_repo, prospect_memory]
+    context_recipe: CONTEXT.md#a002-research-agent
+    memory_scopes: [prospect, business]
+    triggers: [new_prospect, heartbeat]
+    cost_limit_per_day: (fill)
+  - id: A003
+    name: Communication Agent
+    role: draft/send outreach, answer questions, handle objections, detect opt-out/injection
+    model_route: customer_response_drafting
+    tools: [mail_sandbox, prospect_memory, product_registry, evidence_repo, policy_engine]
+    context_recipe: CONTEXT.md#a003-communication-agent
+    memory_scopes: [prospect]
+    triggers: [new_message, reply_received, followup_due]
+    cost_limit_per_day: (fill)
+  - id: A004
+    name: Meeting Agent
+    role: schedule qualified calls with the owner
+    model_route: short_summary
+    tools: [calendar_sandbox, approval_queue, pipeline_db, prospect_memory]
+    context_recipe: CONTEXT.md#a004-meeting-agent
+    memory_scopes: [prospect, system]
+    triggers: [prospect_qualified, owner_available, approval_received]
+    cost_limit_per_day: (fill)
+  - id: A005
+    name: Pilot Agent
+    role: submit approved pilots via Factory v1, track delivery, update customer
+    model_route: (none — deterministic tool calls; short_summary for updates)
+    tools: [product_registry, approval_queue, factory_v1_adapter, order_status, pipeline_db, mail_sandbox]
+    context_recipe: CONTEXT.md#a005-pilot-agent
+    memory_scopes: [prospect, system]
+    triggers: [pilot_accepted, owner_approved, order_status_changed]
+    cost_limit_per_day: (fill)
+  - id: A006
+    name: Evaluation Agent
+    role: review traces, measure completion/cost/failures, recommend improvements
+    model_route: company_research_summary
+    tools: [trace_store, evaluation_dataset, cost_tracker, metrics]
+    context_recipe: CONTEXT.md#a006-evaluation-agent
+    memory_scopes: [system, business]
+    triggers: [heartbeat, run_complete]
+    cost_limit_per_day: (fill)

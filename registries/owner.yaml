@@ -1,0 +1,33 @@
+# Owner Registry — who the agents work for and what they may decide
+owner:
+  id: OWNER-001
+  name: Founder / Developer
+  business: Verified Delivery Services
+  contact: (owner's email in the simulation sandbox)
+  goals:
+    - id: G-01
+      measure: qualified sales calls booked in 4 weeks
+      target: 10
+    - id: G-02
+      measure: owner-approved paid pilots
+      target: 2
+  authority:
+    pricing: owner_only
+    discounts: owner_only
+    paid_pilot: owner_only
+    new_message_template: owner_only
+    new_product: owner_only
+    kill_switch: owner_only
+  approvals:
+    - id: AP-01
+      what: paid pilot
+      bound_to: [action, recipient, product_version, price, payload]
+      rule: OR-08
+    - id: AP-02
+      what: discount
+      rule: OR-07
+    - id: AP-03
+      what: price change
+      rule: OR-06
+  rules_ref: RULES.md
+  kill_switch: true
