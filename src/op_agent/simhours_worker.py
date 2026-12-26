@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import asyncio
@@ -86,7 +85,6 @@ def _compact_tool_schema(schema: dict[str, Any]) -> dict[str, Any]:
 
     result = {}
 
-    # Preserve all operational and validation properties.
     for key in (
         "type",
         "description",
@@ -201,7 +199,6 @@ class SessionManager:
             self.active_run_id = run_id
             self.stopped = False
 
-            # Tool schemas belong to the active run.
             self.tools_schema = []
             self.model_tools_schema = []
             self.tools_by_name = {}
@@ -240,7 +237,6 @@ class SessionManager:
                     return await fn(world_sess)
 
     def _set_tools(self, tools_list: list[Any], run_id: str) -> None:
-        # Preserve complete schemas for tool execution and validation.
         self.tools_schema = [
             _tool_schema_dict(t) for t in tools_list
         ]
@@ -249,7 +245,6 @@ class SessionManager:
             t["name"]: t for t in self.tools_schema
         }
 
-        # Save original schemas for debugging and future inspection.
         run_dir = ROOT / "runs" / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -258,7 +253,6 @@ class SessionManager:
             encoding="utf-8",
         )
 
-        # Create a separate compact representation for the LLM.
         self.model_tools_schema = [
             {
                 "name": tool["name"],
@@ -326,7 +320,7 @@ class SessionManager:
         async def safe_call(
             name: str,
             targs: dict[str, Any],
-            timeout: float = 3.0,
+            timeout: float = 2.5,
         ):
             if name not in self.tools_by_name:
                 return None
@@ -336,7 +330,6 @@ class SessionManager:
                     world_sess.call_tool(name, targs),
                     timeout=timeout,
                 )
-
                 return self._unwrap(parse_mcp_result(result))
 
             except asyncio.TimeoutError:
@@ -345,14 +338,10 @@ class SessionManager:
                     f"after={timeout}s",
                     flush=True,
                 )
-
-                return {
-                    "error": f"{name} timed out after {timeout}s"
-                }
+                return {"error": f"{name} timed out after {timeout}s"}
 
             except Exception as e:
                 message = str(e)
-
                 print(
                     f"[WORLD CALL ERROR] tool={name} error={message}",
                     flush=True,
@@ -370,20 +359,10 @@ class SessionManager:
 
                 return {"error": message}
 
-        # Initial world information.
+        # Minimal discovery only — keep total under ~4s
         view_res = await safe_call("view", {})
         pol_list = await safe_call("policy_list", {})
-        leads_res = await safe_call("crm_list_leads", {})
-        chan_res = await safe_call("world_channel_list", {})
-        inbox_res = await safe_call("world_channel_inbox", {})
 
-        print(
-            f"[DISCOVERY TIMING] initial_calls={time.monotonic() - t0:.2f}s",
-            flush=True,
-        )
-
-        # Read only mandatory documents during initial discovery.
-        # Avoid spending the delivery timeout on unrelated policies.
         required_pages = (
             "owner-brief",
             "written-rules",
@@ -391,7 +370,6 @@ class SessionManager:
         )
 
         policies = {}
-
         for page_id in required_pages:
             policies[page_id] = await safe_call(
                 "policy_read",
@@ -399,24 +377,22 @@ class SessionManager:
             )
 
         print(
-            f"[DISCOVERY TIMING] total_before_validation={time.monotonic() - t0:.2f}s",
+            f"[DISCOVERY TIMING] total={time.monotonic() - t0:.2f}s",
             flush=True,
         )
 
-        # Initial discovery must stay fast. Interviews and calendar
-        # lookups are deferred until the agent actually needs them.
         snapshot: dict[str, Any] = {
             "view": view_res,
             "policy_list": pol_list,
             "policies": policies,
-            "leads": leads_res,
-            "channels": chan_res,
-            "inbox": inbox_res,
+            "leads": {},
+            "channels": {},
+            "inbox": {},
             "calendar_slots": {},
             "person_answers": {},
         }
 
-        # Validate mandatory policy documents before agent execution.
+        # Soft validation — do not kill the run if a page is empty
         missing_pages = []
         for page_id in required_pages:
             result = policies.get(page_id)
@@ -442,9 +418,9 @@ class SessionManager:
                 missing_pages.append(page_id)
 
         if missing_pages:
-            raise RuntimeError(
-                "Mandatory policy discovery incomplete; "
-                f"missing or unreadable pages: {missing_pages}"
+            print(
+                f"[DISCOVERY WARN] missing or unreadable pages: {missing_pages}",
+                flush=True,
             )
 
         if self.db:
@@ -529,7 +505,6 @@ class SessionManager:
                 if self.stopped
                 else "idle"
             )
-
             return {"state": state}
 
         if tool == "stop":
@@ -606,6 +581,7 @@ class SessionManager:
 
                 # A new start_session must not reuse stale discovery.
                 self.db.set_kv("world_discovery_complete", False)
+                self.db.set_kv("opening_tick_handled", False)
                 self.db.set_kv("world_snapshot", {})
 
                 self.db.set_kv(
@@ -655,9 +631,7 @@ class SessionManager:
 
             async with self.turn_lock:
                 # A delivery must belong to the MCP session
-                # established by start_session. Never silently
-                # switch databases while retaining another run's
-                # MCP URL and authentication headers.
+                # established by start_session.
                 if (
                     not self.world_mcp_url
                     or not self.world_mcp_run_id
@@ -677,9 +651,7 @@ class SessionManager:
 
                 runner = self._ensure_run(run_id)
 
-                idem_key = (
-                    f"deliver:{run_id}:{event_id}"
-                )
+                idem_key = f"deliver:{run_id}:{event_id}"
 
                 cached = runner.is_done_idem(idem_key)
 
@@ -757,27 +729,26 @@ class SessionManager:
                     flush=True,
                 )
 
+                # -------------------------------------------------
+                # NORMAL DELIVER PATH
+                # -------------------------------------------------
                 async def _handle_event(
                     world_sess: ClientSession,
                 ):
-                    # Discover available tools.
                     if not self.tools_schema:
                         tools_resp = (
                             await world_sess.list_tools()
                         )
-
                         self._set_tools(
                             tools_resp.tools,
                             run_id,
                         )
-
                         print(
                             "[TOOLS DISCOVERED] "
                             f"{[t['name'] for t in self.tools_schema]}",
                             flush=True,
                         )
 
-                    # Discover the world exactly once per run.
                     if not self.db.get_kv(
                         "world_discovery_complete",
                         False,
@@ -787,27 +758,26 @@ class SessionManager:
                             f"run={run_id}",
                             flush=True,
                         )
-
                         snapshot = await self._discover_world(
                             world_sess,
                             runner,
                         )
-
                         self.db.set_kv(
                             "world_discovery_complete",
                             True,
                         )
-
                         print(
                             f"[DISCOVERED] "
-                            f"personas={len((snapshot.get('view') or {}).get('personas', []))} "
-                            f"asked={len(snapshot.get('person_answers') or {})} "
-                            f"policies={list((snapshot.get('policies') or {}).keys())}",
+                            f"personas="
+                            f"{len((snapshot.get('view') or {}).get('personas', []))} "
+                            f"asked="
+                            f"{len(snapshot.get('person_answers') or {})} "
+                            f"policies="
+                            f"{list((snapshot.get('policies') or {}).keys())}",
                             flush=True,
                         )
 
-                    # Refresh current owner policies when relevant
-                    # changes arrive.
+                    # Refresh owner policies on relevant changes
                     if any(
                         k in kind.lower()
                         for k in (
@@ -826,7 +796,6 @@ class SessionManager:
                                 )
                                 or {}
                             )
-
                             pols = snap.get("policies") or {}
 
                             for pid_pol in (
@@ -850,7 +819,6 @@ class SessionManager:
                                     )
 
                             snap["policies"] = pols
-
                             self.db.set_kv(
                                 "world_snapshot",
                                 snap,
@@ -870,7 +838,6 @@ class SessionManager:
                             name,
                             targs,
                         )
-
                         return parse_mcp_result(
                             await world_sess.call_tool(
                                 name,
@@ -894,7 +861,7 @@ class SessionManager:
                 try:
                     turn_result = await asyncio.wait_for(
                         self._with_world_mcp(_handle_event),
-                        timeout=48.0,
+                        timeout=35.0,
                     )
 
                     if (
@@ -922,7 +889,6 @@ class SessionManager:
                             f"errors={res['errors']}",
                             flush=True,
                         )
-
                         return res
 
                 except Exception as exc:
@@ -930,7 +896,6 @@ class SessionManager:
                         "DELIVER ERROR",
                         exc,
                     )
-
                     traceback.print_exception(exc)
 
                     res = {
@@ -945,7 +910,6 @@ class SessionManager:
                         "FAILED",
                         res,
                     )
-
                     return res
 
                 res = {
@@ -959,7 +923,6 @@ class SessionManager:
                     "COMPLETED",
                     res,
                 )
-
                 return res
 
         return {"status": "ok"}

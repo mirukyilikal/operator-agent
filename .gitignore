@@ -1,9 +1,34 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
-.env
-*.bak
-*.log
-*.jsonl
-*.zip
+*.py[cod]
 .pytest_cache/
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Databases and runtime state
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+runs/
+
+# Logs and temporary traces
+*.log
+worker.log
+*.jsonl
+
+# Backups
+*.bak
+*.backup*
+*.before-*
+*.pre-*
+
+# Local generated files
+*.zip
+.DS_Store

@@ -1,36 +1,60 @@
 # Verified Delivery Operator
 
-A persistent, multi-agent operator agent that runs sales for the
-products its owner registers. First product: the Week 2 Verified
-Delivery Harness (P001). Second product: Backlog Triage Assessment
-(P002, draft — not for sale).
+A persistent, policy-controlled multi-agent operator for researching prospects, managing customer communication, coordinating owner-approved pilots and tracking delivery through Factory Contract v1.
 
-This is the Week 3 (TRP2) repository submission.
+## Project objective
 
-## What is here
+The Verified Delivery Operator is designed to operate a simulated four-week sales workflow for the Verified Delivery Harness.
 
-| Path | What it is |
-|---|---|
-| `README.md` | This file — start here |
-| `ARCHITECTURE.md` | Agents, roles, tools, work flow, persistence, policy tiers, registry entry points (≤2 pages) |
-| `CONTEXT.md` | Per-agent context recipes, shared-fact sources, memory scoping, compaction |
-| `OFFER.md` | Products, capability claims → evidence files, limitations, pricing |
-| `RULES.md` | 14 owner rules (OR-01…OR-14), each with owner and scope |
-| `AUTONOMY.md` | Which actions run alone, which wait for the owner, which never run — backed by traces |
-| `CLAIMS.md` | Claims about the system, each with the file that backs it, known gaps, note to owner |
-| `FAILURES.md` | Each interim scenario, the eval built from it, before/after results |
-| `RESULTS.md` | Goal measure, messages, claims→evidence, opt-outs, repeats, pilots, cost |
-| `model_gateway.py` | Three-model gateway (Gemini / Groq / OpenRouter) with cost tracking and fallback |
-| `market/` | The 33-team simulated market (roster + profiles) |
-| `registries/` | Owner, product and agent registry entries (YAML) |
-| `memory/` | Memory snapshots per simulated week |
-| `traces/` | Traces of the submitted sales week |
-| `evals/` | Eval cases and version results (pass^k) |
+Its business goals are defined in `registries/owner.yaml`:
+- 10 qualified sales calls in four weeks.
+- 2 owner-approved paid pilots.
 
-## How to start it
+These are targets, not achieved results. Actual outcomes must be reported in `RESULTS.md` using traceable run evidence.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # then fill in the three API keys
+## Main capabilities
+
+- Six registry-defined agent roles.
+- Product Registry with a live product and a draft product.
+- Agent-specific context recipes.
+- Prospect, system and business memory scopes.
+- Four policy decision tiers.
+- Owner rules for pricing, discounts, opt-outs, claims and approvals.
+- Prompt-injection detection and trace recording.
+- Scheduled follow-up suppression after opt-out.
+- Pilot approval checks, with different enforcement levels in the local executor and direct MCP paths.
+- Persistent pilot submission records.
+- Idempotency-key-based recovery using Factory order status.
+- Local evaluation tests and runtime traces.
+
+See [FEATURES.md](FEATURES.md) for the feature inventory and known limitations.
+
+## Architecture
+
+```text
+                         OWNER
+                           |
+                    Owner Registry
+                           |
+                      Lead Agent
+                           |
+          +----------------+----------------+
+          |                |                |
+      Research       Communication       Meeting
+       Agent             Agent             Agent
+          |                |                |
+          +----------------+----------------+
+                           |
+                     Pilot Agent
+                           |
+                    Policy Engine
+                           |
+                   Approval Check
+                           |
+                   Factory Contract v1
+                           |
+                    Order Status
+                           |
+                    Trace Store
+                           |
+                  Evaluation Agent

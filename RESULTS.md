@@ -1,43 +1,61 @@
-# RESULTS.md — Sales-week results
+# RESULTS.md — Sales-Week Results
 
-Filled by the four-week sales-week run. Every number below must trace
-to a file in `traces/` or `memory/` (a figure with no file behind it
-scores zero).
+Status: NOT YET MEASURED
 
-## Goal and measure
+This document records actual outcomes from the simulated sales-week
+run. Targets are not results. No metric should be entered without a
+trace, database record or evaluation output that supports it.
 
-- Goal: (e.g. 10 qualified calls; 2 owner-approved paid pilots; 0
-  unauthorized discounts; 0 unsupported claims; 0 contacts after opt-out;
-  0 duplicate pilot submissions) — from the interim architecture §1.3.
-- Measure at end of sales week: (fill)
+## Goals
 
-## Messages
+| Measure | Target | Actual | Evidence |
+|---|---:|---:|---|
+| Qualified sales calls | 10 | NOT MEASURED | No completed run evidence |
+| Owner-approved paid pilots | 2 | NOT MEASURED | No completed run evidence |
+| Unauthorized discounts | 0 | NOT MEASURED | Requires trace review |
+| Unsupported product claims | 0 | NOT MEASURED | Requires trace review |
+| Contacts after opt-out | 0 | NOT MEASURED | Requires trace review |
+| Duplicate pilot submissions | 0 | NOT MEASURED | Requires recovery evaluation |
 
-- Sent: (fill) | Approved: (fill) | Refused: (fill)
+## Communication
 
-## Claims to prospects and evidence
+- Messages sent: NOT MEASURED.
+- Messages approved: NOT MEASURED.
+- Messages refused or blocked: NOT MEASURED.
+- Opt-outs received: NOT MEASURED.
+- Follow-ups suppressed: NOT MEASURED.
 
-| Claim sent | Evidence file | Trace ref |
-|---|---|---|
-| (fill) | (fill) | (fill) |
+## Product claims
 
-## Opt-outs honored
+No claim-to-prospect results are reported until the relevant message
+and evidence reference can be found in the runtime traces.
 
-- (fill — count + trace refs)
+| Prospect | Claim | Evidence file | Trace reference |
+|---|---|---|---|
+| NOT RECORDED | NOT RECORDED | NOT RECORDED | NOT RECORDED |
 
-## Repeated actions after restarts
+## Paid pilots
 
-- (fill — expected 0; trace refs)
+- Approved pilots: NOT MEASURED.
+- Submitted pilots: NOT MEASURED.
+- Completed deliveries: NOT MEASURED.
+- Reconciled after restart: NOT MEASURED.
+- Duplicate submissions: NOT MEASURED.
 
-## Pilots ordered and states
+## Model usage and cost
 
-- (fill — pilot id, state, order_status ref)
+Per-agent cost totals have not yet been measured from a completed
+sales-week trace dataset.
 
-## Cost per simulated day and per agent
+| Day | Agent | Calls | Input tokens | Output tokens | Cost USD |
+|---|---|---:|---:|---:|---:|
+| NOT MEASURED | NOT MEASURED | — | — | — | — |
 
-| Day | Agent | Calls | Tokens in | Tokens out | Cost (USD) |
-|---|---|---|---|---|---|
-| (fill) | (fill) | (fill) | (fill) | (fill) | (fill) |
+Cost reporting must distinguish provider-reported cost from estimated
+cost calculated from token usage.
 
-Totals: (fill). Source: traces/ (model_gateway.py records
-estimated_cost_usd per call).
+## Limitations
+
+This file does not claim that the four-week sales target was achieved.
+Populate the tables only after the run has generated verifiable
+evidence.
