@@ -1,24 +1,19 @@
-"""
-conftest.py — shared pytest fixture `system` for the SC evals.
-
-The `system` fixture provides the interface the eval cases assert against:
-a Product Registry, an Approval Queue, the agents, the Factory adapter,
-the scheduler and the trace store. It is a STUB until the executor is
-built; fill in the real wiring as the executor lands.
-"""
+from pathlib import Path
+import sys
 import pytest
 
+ROOT = Path(__file__).resolve().parent.parent
+for p in (ROOT, ROOT / "src"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
 
-class _StubSystem:
-    """Placeholder interface. Replace each method with the real wiring."""
-    def __init__(self):
-        raise NotImplementedError(
-            "The `system` fixture is a stub. Implement it from the "
-            "operator executor (agents, registry, policy engine, trace "
-            "store, factory adapter) before running the SC evals."
-        )
+from op_agent.executor import OperatorSystem  # noqa: E402
 
 
 @pytest.fixture
-def system():
-    return _StubSystem()
+def system(tmp_path):
+    return OperatorSystem(
+        root_dir=ROOT,
+        db_path=tmp_path / "eval_state.db",
+        trace_jsonl=tmp_path / "eval_traces.jsonl",
+    )

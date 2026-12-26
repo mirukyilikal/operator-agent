@@ -1,7 +1,3 @@
-
-## 2. `evals/test_sc01_stale_pricing.py`
-
-```python
 """
 SC01 — Stale pricing conflict (context).
 

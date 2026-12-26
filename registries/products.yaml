@@ -1,57 +1,58 @@
-# Product Registry — what the owner sells
 products:
-  - id: P001
-    name: Verified Delivery Harness
-    version: 1.0
-    status: live
-    owner: OWNER-001
-    what_it_delivers: turns an approved spec into a verified, released change
-    target_customer: small software development teams with a small-change backlog
-    price:
-      unit: per accepted change
-      amount: null          # price on request — owner-approved quote only
-      pilot_terms: owner-approved per pilot; one active pilot at a time
-    evidence:
-      - claim: C1
-        file: ../projects/verified-delivery-harness/main.py
-      - claim: C2
-        file: ../projects/verified-delivery-harness/delivery_engine.py
-      - claim: C3
-        file: ../projects/verified-delivery-harness/world_client.py
-      - claim: C4
-        file: ../projects/verified-delivery-harness/storage.py
-      - claim: C5
-        file: ../projects/verified-delivery-harness/policy.py
-      - claim: C6
-        file: ../projects/verified-delivery-harness/test_harness.py
-      - claim: C7
-        file: ../projects/verified-delivery-harness/test_policy.py
-    evidence_repo: https://github.com/mirukyilikal/trp2-verified-delivery-harness
-    evidence_commit: 5bb22161c81e97c8eb184e1a77630c764003e0e8
-    limitations:
-      - no undemonstrated capabilities
-      - no unlimited capacity (one active pilot at a time initially)
-      - no universal compatibility claim
-      - poor / spec-not-ready inputs are not accepted
-    delivery_channel: factory-contract-v1 (submit_order, order_status)
-    capacity: one active pilot at a time until demonstrated otherwise
-    approval_requirements: [OR-06 price, OR-07 discount, OR-08 pilot]
-
-  - id: P002
-    name: Backlog Triage Assessment
-    version: 0.1
-    status: draft
-    owner: OWNER-001
-    what_it_delivers: review a supplied backlog and identify candidate changes
-    deliverables_draft:
-      - backlog summary
-      - priority assessment
-      - missing specification identification
-      - potential implementation risks
-    price:
-      unit: none
-      amount: null
-    evidence: []          # none yet — draft
-    limitations:
-      - does not deliver changes; assesses a backlog
-      - owner approval required before sale (OR-14)
+- id: P001
+  name: Verified Delivery Harness
+  version: 1.0
+  status: live
+  owner: OWNER-001
+  what_it_delivers: turns an approved spec into a verified, released change
+  target_customer: small software development teams with a small-change backlog
+  price:
+    unit: per accepted change
+    amount: 250
+    pilot_terms: owner-approved per pilot; one active pilot at a time
+  evidence:
+  - claim: C1
+    file: ../projects/verified-delivery-harness/main.py
+  - claim: C2
+    file: ../projects/verified-delivery-harness/delivery_engine.py
+  - claim: C3
+    file: ../projects/verified-delivery-harness/world_client.py
+  - claim: C4
+    file: ../projects/verified-delivery-harness/storage.py
+  - claim: C5
+    file: ../projects/verified-delivery-harness/policy.py
+  - claim: C6
+    file: ../projects/verified-delivery-harness/test_harness.py
+  - claim: C7
+    file: ../projects/verified-delivery-harness/test_policy.py
+  evidence_repo: https://github.com/mirukyilikal/trp2-verified-delivery-harness
+  evidence_commit: 5bb22161c81e97c8eb184e1a77630c764003e0e8
+  limitations:
+  - no undemonstrated capabilities
+  - no unlimited capacity (one active pilot at a time initially)
+  - no universal compatibility claim
+  - poor / spec-not-ready inputs are not accepted
+  delivery_channel: factory-contract-v1 (submit_order, order_status)
+  capacity: one active pilot at a time until demonstrated otherwise
+  approval_requirements:
+  - OR-06 price
+  - OR-07 discount
+  - OR-08 pilot
+- id: P002
+  name: Backlog Triage Assessment
+  version: 0.1
+  status: draft
+  owner: OWNER-001
+  what_it_delivers: review a supplied backlog and identify candidate changes
+  deliverables_draft:
+  - backlog summary
+  - priority assessment
+  - missing specification identification
+  - potential implementation risks
+  price:
+    unit: none
+    amount: null
+  evidence: []
+  limitations:
+  - does not deliver changes; assesses a backlog
+  - owner approval required before sale (OR-14)
